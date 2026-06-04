@@ -25,8 +25,7 @@ public class Produit {
     @Column()
     private Double prix;
 
-    @Lob
-    @Column(columnDefinition = "BYTEA")
+    @Column(columnDefinition = "bytea")
     private byte[] image;
 
     @Column(length = 100)
