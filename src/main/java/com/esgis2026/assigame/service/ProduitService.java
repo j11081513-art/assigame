@@ -1,11 +1,14 @@
 package com.esgis2026.assigame.service;
 
+import com.esgis2026.assigame.entity.CategorieProduit;
 import com.esgis2026.assigame.entity.Produit;
+import com.esgis2026.assigame.entity.Utilisateur;
 import com.esgis2026.assigame.repository.ProduitRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -21,37 +24,61 @@ public class ProduitService {
         return produitRepository.findAll();
     }
 
-    public Produit createProduit(Produit produit, MultipartFile image) throws IOException{
-        applyImage(produit, image);
-        return produitRepository.save(produit);
+    public Produit createProduit(String nomProduit, String statut, String description,
+                              Double prix, Long idCategorie, Long idUtilisateur,
+                              MultipartFile image) throws IOException {
+    Produit produit = new Produit();
+    produit.setNom_produit(nomProduit);
+    produit.setStatut(statut);
+    produit.setDescription(description);
+    produit.setPrix(prix);
+    produit.setDate_ajout(LocalDateTime.now());
+
+    // Lier la catégorie si fournie
+    if (idCategorie != null) {
+        CategorieProduit cat = new CategorieProduit();
+        cat.setIdcategorie_produit(idCategorie);
+        produit.setCategorie_produit(cat);
     }
 
-    public Produit updateProduit(Produit details, Long id, MultipartFile image) throws IOException{
-        Produit produit = produitRepository.findById(id)
-                .orElseThrow(()->new RuntimeException("produit not found with id "+id));
-        
-        if(details.getNom_produit() != null) {
-            produit.setNom_produit(details.getNom_produit());
-        }
-        if(details.getPrix() != null) {
-            produit.setPrix(details.getPrix());
-        }
-        if(details.getDescription() != null) {
-            produit.setDescription(details.getDescription());
-        }
-        if(details.getStatut() != null) {
-            produit.setStatut(details.getStatut());
-        }
-        if(details.getCategorie_produit() != null) {
-            produit.setCategorie_produit(details.getCategorie_produit());
-        }
-        if(details.getDate_ajout() != null) {
-            produit.setDate_ajout(details.getDate_ajout());
-        }
-        applyImage(produit, image);
-        
-        return produitRepository.save(produit);
+    // Lier l'utilisateur si fourni
+    if (idUtilisateur != null) {
+        Utilisateur user = new Utilisateur();
+        user.setId_utilisateur(idUtilisateur);
+        produit.setUtilisateur(user);
     }
+
+    applyImage(produit, image);
+    return produitRepository.save(produit);
+}
+
+public Produit updateProduit(String nomProduit, String statut, String description,
+                              Double prix, Long idCategorie, Long idUtilisateur,
+                              Long id, MultipartFile image) throws IOException {
+
+    Produit produit = produitRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Produit not found with id " + id));
+
+    if (nomProduit != null) produit.setNom_produit(nomProduit);
+    if (statut != null) produit.setStatut(statut);
+    if (description != null) produit.setDescription(description);
+    if (prix != null) produit.setPrix(prix);
+
+    if (idCategorie != null) {
+        CategorieProduit cat = new CategorieProduit();
+        cat.setIdcategorie_produit(idCategorie);
+        produit.setCategorie_produit(cat);
+    }
+
+    if (idUtilisateur != null) {
+        Utilisateur user = new Utilisateur();
+        user.setId_utilisateur(idUtilisateur);
+        produit.setUtilisateur(user);
+    }
+
+    applyImage(produit, image);
+    return produitRepository.save(produit);
+}
 
     public void deleteProduit(Long id){
         produitRepository.deleteById(id);
@@ -74,4 +101,8 @@ public class ProduitService {
             produit.setImage_type(image.getContentType());
         }
     }
+
+
+
+    
 }

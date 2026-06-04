@@ -3,14 +3,13 @@ package com.esgis2026.assigame.controller;
 import com.esgis2026.assigame.entity.Produit;
 import com.esgis2026.assigame.service.ProduitService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 
 @RestController
@@ -31,10 +30,17 @@ public class ProduitController {
         return produitService.getProduitById(id);
     }
     
-
-    @PostMapping("/add")
-    public Produit createProduit(@RequestBody Produit produit, @RequestParam(value = "file", required = false) MultipartFile file) throws IOException {
-        return produitService.createProduit(produit, file);
+    @PostMapping(value = "/add", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Produit createProduit(
+            @RequestParam("nom_produit") String nomProduit,
+            @RequestParam("statut") String statut,
+            @RequestParam(value = "description", required = false) String description,
+            @RequestParam(value = "prix", required = false) Double prix,
+            @RequestParam(value = "id_categorie", required = false) Long idCategorie,
+            @RequestParam(value = "id_utilisateur", required = false) Long idUtilisateur,
+            @RequestParam(value = "file", required = false) MultipartFile file
+    ) throws IOException {
+        return produitService.createProduit(nomProduit, statut, description, prix, idCategorie, idUtilisateur, file);
     }
 
     @DeleteMapping("/delete/{id}")
@@ -42,10 +48,19 @@ public class ProduitController {
         produitService.deleteProduit(id);
     }
 
-    @PutMapping("/update/{id}")
-    public Produit updateProduit(@RequestBody Produit produit, @PathVariable Long id, @RequestParam(value = "file", required = false) MultipartFile file) throws IOException {
-        return produitService.updateProduit(produit, id, file);
-    }
+@PutMapping(value = "/update/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+public Produit updateProduit(
+        @PathVariable Long id,
+        @RequestParam(value = "nom_produit", required = false) String nomProduit,
+        @RequestParam(value = "statut", required = false) String statut,
+        @RequestParam(value = "description", required = false) String description,
+        @RequestParam(value = "prix", required = false) Double prix,
+        @RequestParam(value = "id_categorie", required = false) Long idCategorie,
+        @RequestParam(value = "id_utilisateur", required = false) Long idUtilisateur,
+        @RequestParam(value = "file", required = false) MultipartFile file
+) throws IOException {
+    return produitService.updateProduit(nomProduit, statut, description, prix, idCategorie, idUtilisateur, id, file);
+}
 
     @PostMapping("/{id}/upload-image")
     public ResponseEntity<Produit> uploadImage(
