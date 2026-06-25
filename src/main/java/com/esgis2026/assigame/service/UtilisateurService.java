@@ -39,4 +39,17 @@ public class UtilisateurService {
 
         return utilisateurRepository.save(utiliateur);
     }
+
+    public Utilisateur authenticate(String login, String password) {
+        Utilisateur utilisateur = utilisateurRepository.findByLogin(login)
+                .orElseThrow(() -> new RuntimeException("Login ou mot de passe incorrect"));
+        
+        // Attention: Idéalement, il faut utiliser BCrypt pour vérifier le mot de passe hashé
+        // Ici on compare en clair comme c'est actuellement le cas dans votre entité.
+        if (!utilisateur.getPassword_utilisateur().equals(password)) {
+            throw new RuntimeException("Login ou mot de passe incorrect");
+        }
+        
+        return utilisateur;
+    }
 }

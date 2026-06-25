@@ -1,6 +1,7 @@
 package com.esgis2026.assigame.entity;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDateTime;
@@ -25,6 +26,12 @@ public class Produit {
     @Column()
     private Double prix;
 
+    @Column()
+    private Integer quantite;
+
+    @Column()
+    private Integer garantieMois;
+
     @Column(columnDefinition = "bytea")
     private byte[] image;
 
@@ -39,11 +46,13 @@ public class Produit {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "idcategorie_produit")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "produits"})
     private CategorieProduit categorie_produit;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_utilisateur")
-    private Utilisateur utilisateur;
+    @JoinColumn(name = "id_vendeur")
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "produits", "password_utilisateur", "administrateur"})
+    private Vendeur vendeur;
 
     @Override
     public int hashCode() {
@@ -73,9 +82,9 @@ public class Produit {
     @Override
     public String toString() {
         return "Produit [id_produit=" + id_produit + ", nom_produit=" + nom_produit + ", description=" + description
-                + ", prix=" + prix + ", image=" + Arrays.toString(image) + ", image_type=" + image_type
+                + ", prix=" + prix + ", quantite=" + quantite + ", image=" + Arrays.toString(image) + ", image_type=" + image_type
                 + ", date_ajout=" + date_ajout + ", statut=" + statut + ", categorie_produit=" + categorie_produit
-                + ", utilisateur=" + utilisateur + "]";
+                + ", vendeur=" + vendeur + "]";
     }
 
     

@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.util.List;
 
 
+@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/api/produit")
 public class ProduitController {
@@ -25,22 +26,39 @@ public class ProduitController {
     public List<Produit> getAllProduit() {
         return produitService.getAllProduits();
     }
+
+    @GetMapping("/vendeur/{vendeurId}")
+    public List<Produit> getProduitsByVendeur(@PathVariable Long vendeurId) {
+        return produitService.getProduitsByVendeur(vendeurId);
+    }
+
     @GetMapping("/{id}")
     public Produit getProduitById(@PathVariable Long id) {
         return produitService.getProduitById(id);
     }
     
     @PostMapping(value = "/add", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public Produit createProduit(
+    public ResponseEntity<?> createProduit(
             @RequestParam("nom_produit") String nomProduit,
-            @RequestParam("statut") String statut,
             @RequestParam(value = "description", required = false) String description,
             @RequestParam(value = "prix", required = false) Double prix,
+            @RequestParam(value = "quantite", required = false) Integer quantite,
+            @RequestParam(value = "garantieMois", required = false) Integer garantieMois,
+            @RequestParam(value = "nom_boutique", required = false) String nomBoutique,
+            @RequestParam(value = "coordonnees_boutique", required = false) String coordonneesBoutique,
             @RequestParam(value = "id_categorie", required = false) Long idCategorie,
-            @RequestParam(value = "id_utilisateur", required = false) Long idUtilisateur,
+            @RequestParam(value = "id_vendeur", required = false) Long idVendeur,
             @RequestParam(value = "file", required = false) MultipartFile file
-    ) throws IOException {
-        return produitService.createProduit(nomProduit, statut, description, prix, idCategorie, idUtilisateur, file);
+    ) {
+        try {
+            Produit produit = produitService.createProduit(nomProduit, description, prix, quantite, garantieMois, 
+                                                            nomBoutique, coordonneesBoutique, idCategorie, idVendeur, file);
+            return ResponseEntity.ok(produit);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (IOException e) {
+            return ResponseEntity.internalServerError().body("Erreur lors de la sauvegarde de l'image.");
+        }
     }
 
     @DeleteMapping("/delete/{id}")

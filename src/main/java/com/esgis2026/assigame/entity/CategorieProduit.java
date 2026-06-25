@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.Objects;
+import java.util.List;
 
 @Entity
 @Getter
@@ -20,6 +21,10 @@ public class CategorieProduit {
 
     @Column(length = 100)
     private String description;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @OneToMany(mappedBy = "categorie_produit")
+    private List<Produit> produits;
 
     @Override
     public boolean equals(Object o) {

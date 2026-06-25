@@ -8,6 +8,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Table(name = "utilisateur")
+@Inheritance(strategy = InheritanceType.JOINED)
 public class Utilisateur {
 
     @Id
